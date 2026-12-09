@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>本日の天命鑑定 | ARCANA ASTRA</title>
-<meta name="description" content="星辰と陰陽五行から今日の運勢を読み解く、天命統合研究所の日運鑑定。">
+<meta name="description" content="四柱推命・紫微斗数・西洋占星術に宿曜占星術・算命学・九星気学・数秘術を加え、今日とこの先の運勢をグラフで読み解く、天命統合研究所の日運鑑定。">
 <meta name="theme-color" content="#0c241d">
 <meta property="og:title" content="本日の天命鑑定 | ARCANA ASTRA">
-<meta property="og:description" content="星辰と陰陽五行から今日の運勢を読み解く、天命統合研究所の日運鑑定。">
+<meta property="og:description" content="四柱推命・紫微斗数・西洋占星術に宿曜占星術・算命学・九星気学・数秘術を加え、今日とこの先の運勢をグラフで読み解く、天命統合研究所の日運鑑定。">
 <meta property="og:type" content="website">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -251,6 +251,21 @@ svg{max-width:100%; height:auto}
   *,*::before,*::after{animation:none !important; transition:none !important}
   html{scroll-behavior:auto}
 }
+.index-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:10px 0 4px}
+.index-num{font-size:44px;line-height:1;color:var(--gold-bright);font-family:"Cinzel",serif;text-shadow:0 0 16px rgba(201,168,106,.35)}
+.index-num small{font-size:15px;color:var(--ivory-dim);letter-spacing:2px}
+.index-note{flex:1;min-width:200px}
+.chart-wrap{margin:8px 0 4px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.chart-legend{font-size:12px;color:var(--ivory-dim);margin:2px 0 10px}
+.best-list{margin:6px 0}
+.best-list li{margin:4px 0}
+.tag{display:inline-block;padding:1px 9px;border:1px solid var(--line-soft);border-radius:999px;font-size:11.5px;letter-spacing:1px;color:var(--gold-bright);margin-right:6px}
+.tag.bad{color:#e8a0a8;border-color:rgba(232,160,168,.5)}
+.mini-note{font-size:12px;color:var(--ivory-dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}.index-num{font-size:36px}}
+
 </style>
 </head>
 
@@ -358,11 +373,40 @@ svg{max-width:100%; height:auto}
 </div>
 
 <div class="panel">
+<h2>宿曜占星術・流日</h2>
+<div id="sukuyou"></div>
+</div>
+
+<div class="panel">
+<h2>算命学・日運</h2>
+<div id="sanmei"></div>
+</div>
+
+<div class="panel">
+<h2>九星気学・日運</h2>
+<div id="kyusei"></div>
+</div>
+
+<div class="panel">
+<h2>数秘術・日運</h2>
+<div id="numerology"></div>
+</div>
+
+<div class="panel">
+<h2>この先の運勢グラフ</h2>
+<div id="future">
+<p class="small">鑑定を実行すると、今後30日の毎日の運勢指数と、今後12か月の月平均をグラフで表示します。</p>
+</div>
+</div>
+
+<div class="panel">
 <h2>鑑定について</h2>
 <p class="small">
 星評価は伝統的象意を参考にした本サイト独自の指標です。
 実際の成功確率や未来を保証するものではありません。
 神託と幸運色は鑑定テーマに基づく創作的な助言です。
+宿曜占星術・算命学・九星気学・数秘術は、各占術の伝統的な考え方を本サイト向けに簡略化した計算で、専門家による鑑定とは異なる場合があります。
+運勢指数と未来グラフも同じく独自の目安です。
 </p>
 <button id="share">本日の鑑定結果をXで共有</button>
 </div>
@@ -374,7 +418,7 @@ svg{max-width:100%; height:auto}
 <footer>
 ARCANA ASTRA<br>
 天命統合研究所<br><br>
-東洋命理学・西洋占星術<br>
+東洋命理学・西洋占星術・宿曜占星術・算命学・九星気学・数秘術<br>
 本サイトは自己探究と娯楽を目的としています。
 </footer>
 
@@ -568,6 +612,295 @@ function aspect(a,b){
  }
 
  return null;
+}
+
+
+// ===== 追加鑑定（宿曜・算命学・九星気学・数秘術／未来グラフ） =====
+
+function jdnOf(y, m, d) {
+  const a = Math.floor((14 - m) / 12);
+  const y2 = y + 4800 - a;
+  const m2 = m + 12 * a - 3;
+  return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 +
+    Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+}
+function dateFromJdn(j) {
+  const dt = new Date(Date.UTC(2000, 0, 1));
+  const base = jdnOf(2000, 1, 1);
+  dt.setUTCDate(dt.getUTCDate() + (j - base));
+  return dt;
+}
+function fmtDate(dt) {
+  return (dt.getUTCMonth() + 1) + "/" + dt.getUTCDate() +
+    "（" + "日月火水木金土"[dt.getUTCDay()] + "）";
+}
+function wrap9(n) { return ((n - 1) % 9 + 9) % 9 + 1; }
+
+// --- 宿曜占星術 ---
+// 27宿（昴起点の循環順）
+const SUKUYOU = [
+  "昴宿","畢宿","觜宿","参宿","井宿","鬼宿","柳宿","星宿","張宿","翼宿",
+  "軫宿","角宿","亢宿","氐宿","房宿","心宿","尾宿","箕宿","斗宿","女宿",
+  "虚宿","危宿","室宿","壁宿","奎宿","婁宿","胃宿"
+];
+const SUKUYOU_TRAIT = {
+  "昴宿":"個性が光るリーダー気質","畢宿":"粘り強く堅実に積み上げる","觜宿":"弁が立ち探究心が旺盛",
+  "参宿":"行動力と野心にあふれる","井宿":"知的で計画上手","鬼宿":"慈しみ深く霊感が鋭い",
+  "柳宿":"意志が強く曲がったことが嫌い","星宿":"華やかで表現力豊か","張宿":"明るく社交的で人気者",
+  "翼宿":"誠実で職人気質","軫宿":"情に厚く世話好き","角宿":"バランス感覚に優れた常識人",
+  "亢宿":"信念を貫く努力家","氐宿":"穏やかで堅実な蓄財家タイプ","房宿":"華やかさと財運をあわせ持つ",
+  "心宿":"直感が鋭く勝負強い","尾宿":"継続力があり晩年に開花","箕宿":"楽天家で風のように自由",
+  "斗宿":"哲学的に物事を深く考える","女宿":"繊細で手先が器用","虚宿":"理想が高く改革を好む",
+  "危宿":"冒険心があり勝負師気質","室宿":"働き者で財産を築く","壁宿":"文才があり学者肌",
+  "奎宿":"芸術的センスに優れる","婁宿":"人望がありまとめ役","胃宿":"実行力があり食と健康に縁"
+};
+// 旧暦月の朔日（1日）の宿インデックス（国立天文台の配当に基づく）
+const SUKUYOU_MONTH_START = {
+  1:"室宿",2:"奎宿",3:"胃宿",4:"畢宿",5:"参宿",6:"鬼宿",
+  7:"張宿",8:"角宿",9:"氐宿",10:"心宿",11:"斗宿",12:"虚宿"
+};
+// 三九の秘法：本命宿からの距離を9種の関係に分類（27宿＝9関係×3巡）
+const SUKUYOU_REL = [
+  {name:"命宿", score:0,  deltas:[0,0,0,0,0,0,1],  desc:"本命宿と重なる日。外へ広げるより、内側を整える内省とリセットの日です。"},
+  {name:"栄宿", score:1,  deltas:[1,1,1,1,1,0,0],  desc:"物事が栄える追い風の日。発表・交渉・告白など表に出る行動に向きます。"},
+  {name:"衰宿", score:-1, deltas:[-1,0,-1,0,-1,0,-1], desc:"気が衰えやすい日。無理をせず、守りと休養を優先しましょう。"},
+  {name:"安宿", score:0,  deltas:[0,1,0,0,1,0,1],  desc:"心が安らぐ安定の日。大切な人と穏やかに過ごすのに向きます。"},
+  {name:"危宿", score:-1, deltas:[-1,0,-1,0,0,0,-1], desc:"油断が禁物の日。契約や大きな決断は慎重に、確認を重ねましょう。"},
+  {name:"成宿", score:1,  deltas:[1,0,1,1,0,1,0],  desc:"物事が成就しやすい日。仕上げ・締め切り・成果の回収に向きます。"},
+  {name:"壊宿", score:-1, deltas:[-1,-1,0,-1,-1,0,0], desc:"壊れることで次が始まる日。手放しや整理には良いですが、新規の約束は慎重に。"},
+  {name:"友宿", score:1,  deltas:[0,1,0,0,1,1,0],  desc:"友情とご縁が広がる日。誘いは吉、人との交流から幸運が来ます。"},
+  {name:"親宿", score:1,  deltas:[1,1,0,0,1,0,1],  desc:"親しみと信頼が深まる日。目上の人の助言や家族との時間に恵まれます。"}
+];
+function sukuyouIndex(y, m, d) {
+  const lunar = Solar.fromYmd(y, m, d).getLunar();
+  const lm = Math.abs(lunar.getMonth());
+  const ld = lunar.getDay();
+  const start = SUKUYOU.indexOf(SUKUYOU_MONTH_START[lm]);
+  return { idx: (start + ld - 1) % 27, lunarMonth: lm, lunarDay: ld, leap: lunar.getMonth() < 0 };
+}
+function sukuyouRelation(birthIdx, dayIdx) {
+  const diff = (dayIdx - birthIdx + 27) % 27;
+  return { diff, rel: SUKUYOU_REL[diff % 9] };
+}
+
+// --- 算命学 ---
+// 通変星（tenGodの0〜9）と十大主星の対応
+const SANMEI_STARS = [
+  {name:"貫索星", god:"比肩", desc:"自立と貫く力。自分の信念を守る星", daily:"自分のペースを貫くと良い日。独立した作業に向きます。"},
+  {name:"石門星", god:"劫財", desc:"協調と仲間の力。和を大切にする星", daily:"仲間と協力すると進む日。一人で抱え込まないで。"},
+  {name:"鳳閣星", god:"食神", desc:"のびのびと楽しむ力。自然体の星", daily:"楽しむことが運を開く日。美味しいものと笑顔が吉。"},
+  {name:"調舒星", god:"傷官", desc:"繊細な感性と表現の星", daily:"感性が鋭い日。表現は丁寧な言葉を選ぶと実ります。"},
+  {name:"禄存星", god:"偏財", desc:"奉仕と人情、回す財の星", daily:"人のために動くと巡って返る日。情けは人のためならず。"},
+  {name:"司禄星", god:"正財", desc:"堅実な蓄積と家庭の星", daily:"コツコツと貯める・整えるのに良い日。家計の見直し吉。"},
+  {name:"車騎星", god:"七殺", desc:"行動と闘志、攻めの星", daily:"行動力が冴える日。ただし勢い任せの衝突には注意。"},
+  {name:"牽牛星", god:"正官", desc:"責任と名誉、務めを果たす星", daily:"責任ある役割が評価される日。礼儀と信用が鍵。"},
+  {name:"龍高星", god:"偏印", desc:"独創と改革、ひらめきの星", daily:"ひらめきの日。いつもと違う方法を試すと発見があります。"},
+  {name:"玉堂星", god:"印綬", desc:"学習と慈愛、知恵の星", daily:"学びと内省の星が巡る日。読書や目上の助言が吉。"}
+];
+const SANMEI_DELTAS = [
+  [0,0,1,0,0,0,1],[0,1,0,0,1,0,0],[1,1,0,0,0,1,0],[0,0,0,0,-1,1,0],[0,1,0,1,1,0,0],
+  [0,0,1,1,0,0,0],[0,0,1,0,0,0,-1],[0,0,1,0,1,0,0],[0,0,0,0,0,1,1],[0,0,1,0,0,0,1]
+];
+// 十二支の蔵干本気（本元）
+const HIDDEN_MAIN = {"子":"癸","丑":"己","寅":"甲","卯":"乙","辰":"戊","巳":"丙","午":"丁","未":"己","申":"庚","酉":"辛","戌":"戊","亥":"壬"};
+function sanmeiStarIndex(dayStem, otherStem) { return tenGod(dayStem, otherStem); }
+
+// --- 九星気学 ---
+const KYUSEI = {
+  1:{name:"一白水星", el:"水", dir:"北", trait:"柔軟で思慮深い"},
+  2:{name:"二黒土星", el:"土", dir:"南西", trait:"堅実で面倒見が良い"},
+  3:{name:"三碧木星", el:"木", dir:"東", trait:"若々しく行動的"},
+  4:{name:"四緑木星", el:"木", dir:"南東", trait:"信用とご縁を育てる"},
+  5:{name:"五黄土星", el:"土", dir:"中央", trait:"中心に立つ強い求心力"},
+  6:{name:"六白金星", el:"金", dir:"北西", trait:"完璧を目指す努力家"},
+  7:{name:"七赤金星", el:"金", dir:"西", trait:"社交的で楽しみ上手"},
+  8:{name:"八白土星", el:"土", dir:"北東", trait:"蓄積と転機の力"},
+  9:{name:"九紫火星", el:"火", dir:"南", trait:"直感と華やかさ"}
+};
+const EL_GEN = {"木":"火","火":"土","土":"金","金":"水","水":"木"};
+const EL_CTRL = {"木":"土","土":"水","水":"火","火":"金","金":"木"};
+function kyuseiYearStar(y, m, d) {
+  // 立春（2月4日頃）前は前年として扱う簡易判定
+  let yy = y;
+  if (m < 2 || (m === 2 && d < 4)) yy = y - 1;
+  let s = String(yy).split("").reduce((a, c) => a + Number(c), 0);
+  while (s > 9) s = String(s).split("").reduce((a, c) => a + Number(c), 0);
+  let star = 11 - s;
+  if (star > 9) star -= 9;
+  if (star < 1) star += 9;
+  return { star, kigakuYear: yy };
+}
+function kyuseiMonthStar(honmei, monthBranch) {
+  const group = [1, 4, 7].includes(honmei) ? 8 : ([2, 5, 8].includes(honmei) ? 2 : 5);
+  const branchesOrder = "寅卯辰巳午未申酉戌亥子丑";
+  const off = branchesOrder.indexOf(monthBranch);
+  return wrap9(group - (off < 0 ? 0 : off) + 0) === 0 ? 9 : wrap9(group - (off < 0 ? 0 : off));
+}
+// 日家九星：冬至・夏至に近い甲子から始まる陽遁（昇順）／陰遁（降順）で計算（閏は省略した簡易法）
+function makeDayStarFn() {
+  const cands = [];
+  const sexi = (y, m, d) => (jdnOf(y, m, d) + 49) % 60;
+  function startNear(y, m, d, star, dir) {
+    const idx = sexi(y, m, d);
+    const base = jdnOf(y, m, d);
+    const startJ = idx <= 29 ? base - idx : base + (60 - idx);
+    cands.push({ startJ, star, dir });
+  }
+  const nowY = new Date().getFullYear();
+  for (let yy = nowY - 2; yy <= nowY + 3; yy++) {
+    startNear(yy, 12, 21, 1, 1);
+    startNear(yy, 6, 21, 9, -1);
+  }
+  cands.sort((a, b) => a.startJ - b.startJ);
+  return function (y, m, d) {
+    const j = jdnOf(y, m, d);
+    let cur = cands[0];
+    for (const c of cands) { if (c.startJ <= j) cur = c; else break; }
+    return wrap9(cur.star + cur.dir * (j - cur.startJ));
+  };
+}
+const dayStarAt = makeDayStarFn();
+function kyuseiRelation(honEl, dayEl) {
+  if (honEl === dayEl) return { name: "比和", score: 1, desc: "本命星と気が調和する日。自分のペースで安定して進めます。" };
+  if (EL_GEN[dayEl] === honEl) return { name: "相生（援助）", score: 1, desc: "その日の気が本命星を生かす援助の関係。追い風を受けやすい日です。" };
+  if (EL_GEN[honEl] === dayEl) return { name: "相生（漏えい）", score: 0, desc: "自分の気が外へ流れる関係。人に与える・表現することに向きますが、消耗に注意。" };
+  if (EL_CTRL[dayEl] === honEl) return { name: "相剋（被剋）", score: -1, desc: "その日の気が本命星を剋する関係。無理を避け、守りを固める日です。" };
+  return { name: "相剋（制する）", score: 0, desc: "本命星がその日の気を制する関係。主導権は握れますが、強引さには注意。" };
+}
+
+// --- 数秘術 ---
+function reduceNum(n, keepMaster) {
+  while (n > 9) {
+    if (keepMaster && (n === 11 || n === 22 || n === 33)) break;
+    n = String(n).split("").reduce((a, c) => a + Number(c), 0);
+    if (keepMaster && (n === 11 || n === 22)) break;
+  }
+  return n;
+}
+const NUM_INFO = {
+  1:{theme:"始まり", desc:"新しいことを始める力。リーダーシップと自立の数", deltas:[1,0,1,0,0,0,0]},
+  2:{theme:"調和", desc:"受け止める力。協調と直感の数", deltas:[0,1,0,0,1,0,1]},
+  3:{theme:"表現", desc:"喜びと創造の力。表現と社交の数", deltas:[0,1,0,0,1,1,0]},
+  4:{theme:"基盤", desc:"土台を作る力。堅実と秩序の数", deltas:[0,0,1,1,0,0,0]},
+  5:{theme:"変化", desc:"自由と変化の力。体験から学ぶ数", deltas:[1,0,0,0,1,1,0]},
+  6:{theme:"愛情", desc:"育む力。責任と奉仕、美の数", deltas:[0,1,0,1,1,0,0]},
+  7:{theme:"内省", desc:"探求と静けさの力。分析と精神性の数", deltas:[0,0,0,0,0,1,1]},
+  8:{theme:"達成", desc:"実りと豊かさの力。実行と成功の数", deltas:[1,0,1,1,0,0,0]},
+  9:{theme:"完成", desc:"締めくくりと手放しの力。博愛の数", deltas:[0,1,0,0,0,0,1]},
+  11:{theme:"啓示", desc:"鋭い直感とインスピレーションのマスターナンバー", deltas:[0,0,0,0,0,1,1]},
+  22:{theme:"実現", desc:"大きな理想を形にするマスターナンバー", deltas:[1,0,1,1,0,0,0]},
+  33:{theme:"慈愛", desc:"無条件の愛と奉仕のマスターナンバー", deltas:[0,1,0,1,1,0,1]}
+};
+function personalDay(bm, bd, y, m, d) {
+  const py = reduceNum(bm + bd + String(y).split("").reduce((a, c) => a + Number(c), 0), false);
+  const pm = reduceNum(py + m, false);
+  const pd = reduceNum(pm + d, false);
+  return { py, pm, pd };
+}
+
+// --- 未来の運勢指数（グラフ用） ---
+// 星評価とは別に、複数占術の寄与を合算した0〜100の指数を返す
+function fortuneIndex(ctx, y, m, d) {
+  let idx = 50;
+  const detail = {};
+  try {
+    const solar = Solar.fromYmdHms(y, m, d, 12, 0, 0);
+    const ec = solar.getLunar().getEightChar();
+    const dailyStem = ec.getDayGan();
+    const god = tenGod(ctx.dayStem, dailyStem);
+    const w = weights[god];
+    idx += w[0] * 5 + (w.reduce((a, b) => a + b, 0) / 7) * 3;
+    detail.theme = meanings[god];
+    const nb = ctx.natalBranch, db = ec.getDay()[1];
+    const diff = (branches.indexOf(db) - branches.indexOf(nb) + 12) % 12;
+    if (diff === 6) idx -= 4;
+    if ((branches.indexOf(db) + branches.indexOf(nb)) % 12 === 1) idx += 4;
+    // 宿曜
+    const daySuku = sukuyouIndex(y, m, d);
+    const rel = sukuyouRelation(ctx.birthSukuIdx, daySuku.idx);
+    idx += rel.rel.score * 6;
+    detail.sukuRel = rel.rel.name;
+    detail.daySuku = SUKUYOU[daySuku.idx];
+    // 算命学（当日の星）
+    const sIdx = sanmeiStarIndex(ctx.dayStem, dailyStem);
+    idx += SANMEI_DELTAS[sIdx].reduce((a, b) => a + b, 0) * 2;
+    detail.sanmei = SANMEI_STARS[sIdx].name;
+    // 九星気学
+    const ds = dayStarAt(y, m, d);
+    const kr = kyuseiRelation(ctx.honmeiEl, KYUSEI[ds].el);
+    idx += kr.score * 5;
+    detail.dayStar = KYUSEI[ds].name;
+    // 数秘術
+    const pd = personalDay(ctx.bm, ctx.bd, y, m, d).pd;
+    idx += (NUM_INFO[pd] ? NUM_INFO[pd].deltas[0] : 0) * 5;
+    if (pd === ctx.lifePath) idx += 3;
+    detail.pd = pd;
+  } catch (e) { /* 暦計算に失敗した日は中立扱い */ }
+  try {
+    const natalDate = ctx.natalDate;
+    const dailyDate = new Date(Date.UTC(y, m - 1, d, 3));
+    let wScore = 0;
+    for (const t of bodies) {
+      const tLon = longitude(t[0], dailyDate);
+      for (const n of ctx.natalLons) {
+        if (ctx.unknown && n.key === "Moon") continue;
+        const a = aspect(tLon, n.lon);
+        if (a) wScore += a.score;
+      }
+    }
+    idx += Math.max(-12, Math.min(12, wScore * 2));
+  } catch (e) { /* 天体計算に失敗した日は加算なし */ }
+  return { index: Math.max(5, Math.min(95, Math.round(idx))), detail };
+}
+function lineChartSVG(series, highlightJ) {
+  const W = 720, H = 230, PL = 34, PR = 10, PT = 14, PB = 30;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const X = i => PL + (series.length === 1 ? iw / 2 : i * iw / (series.length - 1));
+  const Y = v => PT + ih - (v / 100) * ih;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="今後30日の運勢指数グラフ">';
+  for (const g of [25, 50, 75]) {
+    s += '<line x1="' + PL + '" y1="' + Y(g) + '" x2="' + (W - PR) + '" y2="' + Y(g) + '" stroke="rgba(201,168,106,.25)" stroke-width="1"/>' +
+      '<text x="' + (PL - 5) + '" y="' + (Y(g) + 4) + '" fill="#cdbd97" font-size="10" text-anchor="end">' + g + '</text>';
+  }
+  s += '<line x1="' + PL + '" y1="' + Y(50) + '" x2="' + (W - PR) + '" y2="' + Y(50) + '" stroke="rgba(201,168,106,.55)" stroke-width="1" stroke-dasharray="4 3"/>';
+  const pts = series.map((p, i) => X(i).toFixed(1) + "," + Y(p.index).toFixed(1)).join(" ");
+  s += '<polygon points="' + PL + "," + Y(0) + " " + pts + " " + (W - PR) + "," + Y(0) + '" fill="rgba(201,168,106,.10)"/>';
+  s += '<polyline points="' + pts + '" fill="none" stroke="#ecd29a" stroke-width="2"/>';
+  series.forEach((p, i) => {
+    const isHi = p.jdn === highlightJ;
+    const col = p.index >= 65 ? "#9fd48a" : (p.index <= 35 ? "#e8a0a8" : "#ecd29a");
+    s += '<circle cx="' + X(i) + '" cy="' + Y(p.index) + '" r="' + (isHi ? 5.5 : 3.2) + '" fill="' + col + '" stroke="#0c241d" stroke-width="1.2">' +
+      '<title>' + esc(p.label) + " 運勢指数" + p.index + "／" + esc(p.detail.theme || "") + "・" + esc(p.detail.sukuRel || "") + '</title></circle>';
+    if (i % 5 === 0 || isHi) {
+      s += '<text x="' + X(i) + '" y="' + (H - 14) + '" fill="#cdbd97" font-size="10" text-anchor="middle">' + esc(p.short) + '</text>';
+    }
+    if (isHi) {
+      s += '<text x="' + X(i) + '" y="' + (Y(p.index) - 10) + '" fill="#ecd29a" font-size="11" text-anchor="middle">鑑定日 ' + p.index + '</text>';
+    }
+  });
+  s += '</svg>';
+  return s;
+}
+function barChartSVG(months) {
+  const W = 720, H = 230, PL = 34, PR = 10, PT = 20, PB = 30;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const bw = iw / months.length;
+  const Y = v => PT + ih - (v / 100) * ih;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="今後12か月の運勢指数グラフ">';
+  for (const g of [25, 50, 75]) {
+    s += '<line x1="' + PL + '" y1="' + Y(g) + '" x2="' + (W - PR) + '" y2="' + Y(g) + '" stroke="rgba(201,168,106,.25)" stroke-width="1"/>' +
+      '<text x="' + (PL - 5) + '" y="' + (Y(g) + 4) + '" fill="#cdbd97" font-size="10" text-anchor="end">' + g + '</text>';
+  }
+  months.forEach((mo, i) => {
+    const x = PL + i * bw + bw * 0.18, w = bw * 0.64;
+    const col = mo.avg >= 55 ? "#c9a86a" : (mo.avg <= 45 ? "#8a4a55" : "#a68d54");
+    s += '<rect x="' + x.toFixed(1) + '" y="' + Y(mo.avg).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (Y(0) - Y(mo.avg)).toFixed(1) + '" fill="' + col + '" stroke="rgba(236,210,154,.5)">' +
+      '<title>' + esc(mo.label) + " 月平均 " + mo.avg + '</title></rect>';
+    s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (Y(mo.avg) - 5).toFixed(1) + '" fill="#ecd29a" font-size="11" text-anchor="middle">' + mo.avg + '</text>';
+    s += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 14) + '" fill="#cdbd97" font-size="10" text-anchor="middle">' + esc(mo.short) + '</text>';
+  });
+  s += '</svg>';
+  return s;
 }
 
 $("start").onclick=async()=>{
@@ -799,6 +1132,147 @@ $("start").onclick=async()=>{
  "天体計算に失敗しました。";
  }
 
+
+ // ===== 追加鑑定：宿曜・算命学・九星気学・数秘術 =====
+
+ let futureCtx=null;
+ let birthSukuIdx=null;
+ let honmeiEl=null;
+ let lifePathNum=null;
+ let indexBoxHTML="";
+
+ // 宿曜占星術
+ try{
+  const bSuku=sukuyouIndex(y,m,d);
+  const dSuku=sukuyouIndex(ty,tm,td);
+  birthSukuIdx=bSuku.idx;
+  const sRel=sukuyouRelation(bSuku.idx,dSuku.idx);
+  scores=scores.map((v,i)=>v+sRel.rel.deltas[i]);
+  $("sukuyou").innerHTML=
+  table(["項目","結果"],[
+   ["あなたの本命宿",SUKUYOU[bSuku.idx]],
+   ["本命宿の傾向",SUKUYOU_TRAIT[SUKUYOU[bSuku.idx]]],
+   ["旧暦の誕生日",(bSuku.leap?"閏":"")+bSuku.lunarMonth+"月"+bSuku.lunarDay+"日"],
+   ["鑑定日の日宿",SUKUYOU[dSuku.idx]],
+   ["本命宿との関係",sRel.rel.name+"（距離"+sRel.diff+"宿）"]
+  ])+
+  "<p>"+esc(sRel.rel.desc)+"</p>"+
+  "<p class='small'>旧暦に直し、各月の朔日の宿から数える伝統的な方法で本命宿と日宿を出しています。日宿との距離を三九の秘法（命・栄・衰・安・危・成・壊・友・親）で読み、星評価に反映しています。</p>";
+ }catch(e){
+  $("sukuyou").textContent="宿曜占星術の計算に失敗しました。";
+ }
+
+ // 算命学
+ try{
+  const natalEC=Solar.fromYmdHms(y,m,d,h,min,0).getLunar().getEightChar();
+  const dailyEC=Solar.fromYmdHms(ty,tm,td,12,0,0).getLunar().getEightChar();
+  const dStem=natalEC.getDayGan();
+  const mainStar=sanmeiStarIndex(dStem,HIDDEN_MAIN[natalEC.getMonth()[1]]);
+  const starRows=[
+   ["主星（月支・蔵干本気より）",SANMEI_STARS[mainStar].name],
+   ["年干の星",SANMEI_STARS[sanmeiStarIndex(dStem,natalEC.getYearGan())].name],
+   ["月干の星",SANMEI_STARS[sanmeiStarIndex(dStem,natalEC.getMonthGan())].name],
+   ["年支の星",SANMEI_STARS[sanmeiStarIndex(dStem,HIDDEN_MAIN[natalEC.getYear()[1]])].name],
+   ["日支の星",SANMEI_STARS[sanmeiStarIndex(dStem,HIDDEN_MAIN[natalEC.getDay()[1]])].name]
+  ];
+  const dayStarIdx=sanmeiStarIndex(dStem,dailyEC.getDayGan());
+  scores=scores.map((v,i)=>v+SANMEI_DELTAS[dayStarIdx][i]);
+  // 五行エネルギー（四柱の天干と蔵干本気から集計）
+  const pillars=[natalEC.getYear(),natalEC.getMonth(),natalEC.getDay(),natalEC.getTime()];
+  const eCount=[0,0,0,0,0];
+  for(const p of pillars){
+   eCount[Math.floor(stems.indexOf(p[0])/2)]+=2;
+   eCount[Math.floor(stems.indexOf(HIDDEN_MAIN[p[1]])/2)]+=1;
+  }
+  const eMax=Math.max(...eCount,1);
+  const eBars=eCount.map((c,i)=>
+   "<div>"+elements[i]+"（"+c+"）</div><div class='bar'><div class='fill' style='width:"+Math.round(c/eMax*100)+"%'></div></div>"
+  ).join("");
+  $("sanmei").innerHTML=
+  "<h3>あなたの主星："+esc(SANMEI_STARS[mainStar].name)+"</h3>"+
+  "<p>"+esc(SANMEI_STARS[mainStar].desc)+"。主星は、その人の生き方の中心にある星とされます。</p>"+
+  table(["位置","十大主星"],starRows)+
+  "<h3>鑑定日に巡る星："+esc(SANMEI_STARS[dayStarIdx].name)+"</h3>"+
+  "<p>"+esc(SANMEI_STARS[dayStarIdx].daily)+"</p>"+
+  "<h3>生まれの五行エネルギー</h3>"+eBars+
+  "<p class='small'>人体図の5つの星は、日干と年干・月干・各支の蔵干本気との関係から出す簡易法です（蔵干は本気を採用）。当日に巡る星を星評価に反映しています。</p>";
+ }catch(e){
+  $("sanmei").textContent="算命学の計算に失敗しました。";
+ }
+
+ // 九星気学
+ try{
+  const natalEC2=Solar.fromYmdHms(y,m,d,h,min,0).getLunar().getEightChar();
+  const hon=kyuseiYearStar(y,m,d);
+  honmeiEl=KYUSEI[hon.star].el;
+  const getsumei=kyuseiMonthStar(hon.star,natalEC2.getMonth()[1]);
+  const yearStarT=kyuseiYearStar(ty,tm,td);
+  const dayStarK=dayStarAt(ty,tm,td);
+  const kRel=kyuseiRelation(honmeiEl,KYUSEI[dayStarK].el);
+  scores=scores.map((v,i)=>v+((i===0||i===2||i===6)?kRel.score:0));
+  $("kyusei").innerHTML=
+  table(["項目","結果"],[
+   ["あなたの本命星",KYUSEI[hon.star].name+"（"+KYUSEI[hon.star].trait+"）"],
+   ["あなたの月命星",KYUSEI[getsumei].name],
+   ["鑑定年の年星",KYUSEI[yearStarT.star].name],
+   ["鑑定日の日星",KYUSEI[dayStarK].name+"（本位："+KYUSEI[dayStarK].dir+"）"],
+   ["本命星との関係",kRel.name]
+  ])+
+  "<p>"+esc(kRel.desc)+"</p>"+
+  "<p class='small'>本命星は立春を年の区切りとする計算です（2月4日頃より前は前年扱いの簡易判定）。日星は冬至・夏至に近い甲子を起点とする陽遁・陰遁で計算し、閏の処理は省略しています。関係を星評価に反映しています。</p>";
+ }catch(e){
+  $("kyusei").textContent="九星気学の計算に失敗しました。";
+ }
+
+ // 数秘術
+ try{
+  const digits=(String(y)+String(m).padStart(2,"0")+String(d).padStart(2,"0")).split("").map(Number);
+  const lp=reduceNum(digits.reduce((a,b)=>a+b,0),true);
+  lifePathNum=lp;
+  const bdNum=reduceNum(d,true);
+  const pdInfo=personalDay(m,d,ty,tm,td);
+  const pdTheme=NUM_INFO[pdInfo.pd]||NUM_INFO[reduceNum(pdInfo.pd,false)];
+  scores=scores.map((v,i)=>v+(pdTheme.deltas?pdTheme.deltas[i]:0));
+  $("numerology").innerHTML=
+  table(["数","結果"],[
+   ["ライフパスナンバー",lp+"（"+(NUM_INFO[lp]?NUM_INFO[lp].theme:"")+"）"],
+   ["バースデーナンバー",bdNum],
+   ["パーソナルイヤー（"+ty+"年）",pdInfo.py+"："+(NUM_INFO[pdInfo.py]?NUM_INFO[pdInfo.py].theme:"")],
+   ["パーソナルマンス",pdInfo.pm+"："+(NUM_INFO[pdInfo.pm]?NUM_INFO[pdInfo.pm].theme:"")],
+   ["パーソナルデー",pdInfo.pd+"："+pdTheme.theme]
+  ])+
+  "<p>ライフパスナンバー"+lp+"は「"+esc(NUM_INFO[lp]?NUM_INFO[lp].desc:"")+"」を示します。</p>"+
+  "<p>鑑定日はパーソナルデー"+pdInfo.pd+"「"+esc(pdTheme.theme)+"」の日。"+esc(pdTheme.desc)+"が今日のテーマです。</p>"+
+  "<p class='small'>生年月日の数字を1桁（マスターナンバー11・22・33はそのまま）になるまで足し合わせる伝統的な方法です。パーソナルデーを星評価に反映しています。</p>";
+ }catch(e){
+  $("numerology").textContent="数秘術の計算に失敗しました。";
+ }
+
+ // 未来グラフ用の文脈を組み立てる
+ try{
+  const natalEC3=Solar.fromYmdHms(y,m,d,h,min,0).getLunar().getEightChar();
+  const natalDateF=new Date(Date.UTC(y,m-1,d,h,min)-zone*3600000);
+  futureCtx={
+   dayStem:natalEC3.getDayGan(),
+   natalBranch:natalEC3.getDay()[1],
+   birthSukuIdx:birthSukuIdx,
+   honmeiEl:honmeiEl,
+   bm:m,bd:d,
+   lifePath:lifePathNum,
+   unknown:unknown,
+   natalDate:natalDateF,
+   natalLons:bodies.map(([key])=>({key,lon:longitude(key,natalDateF)}))
+  };
+  if(birthSukuIdx===null||honmeiEl===null||lifePathNum===null)throw new Error("ctx incomplete");
+  const ti=fortuneIndex(futureCtx,ty,tm,td);
+  indexBoxHTML=
+  '<div class="index-box"><div class="index-num">'+ti.index+'<small> / 100</small></div>'+
+  '<div class="index-note"><strong>鑑定日の運勢指数</strong><br>'+
+  '<span class="small">テーマ：'+esc(ti.detail.theme||"")+'／日宿：'+esc(ti.detail.daySuku||"")+'（'+esc(ti.detail.sukuRel||"")+'）／算命学：'+esc(ti.detail.sanmei||"")+'の日／日星：'+esc(ti.detail.dayStar||"")+'／数秘：パーソナルデー'+(ti.detail.pd||"")+'</span></div></div>';
+ }catch(e){
+  futureCtx=null;
+ }
+
  if(!basicOK){
  $("status").textContent=
  "基本となる暦計算ができないため鑑定を中止しました。";
@@ -840,6 +1314,56 @@ $("start").onclick=async()=>{
  colors[element]+"</p>"+
  "<p>本日の象徴物："+
  items[element]+"</p>";
+
+ if(indexBoxHTML){
+  $("theme").innerHTML+=indexBoxHTML;
+ }
+
+ // ===== この先の運勢グラフ =====
+ try{
+  if(futureCtx){
+   const startJ=jdnOf(ty,tm,td);
+   const series=[];
+   for(let i=0;i<30;i++){
+    const j=startJ+i;
+    const dt=dateFromJdn(j);
+    const yy=dt.getUTCFullYear(),mm=dt.getUTCMonth()+1,dd=dt.getUTCDate();
+    const fi=fortuneIndex(futureCtx,yy,mm,dd);
+    series.push({jdn:j,index:fi.index,detail:fi.detail,
+     label:yy+"年"+fmtDate(dt),short:mm+"/"+dd});
+   }
+   const sorted=[...series].sort((a,b)=>b.index-a.index);
+   const best=sorted.slice(0,3);
+   const worst=sorted.slice(-3).reverse();
+   const months=[];
+   let my=ty,mmth=tm;
+   for(let k=0;k<12;k++){
+    let sum=0,cnt=0;
+    for(let dd=1;dd<=28;dd+=3){
+     sum+=fortuneIndex(futureCtx,my,mmth,dd).index; cnt++;
+    }
+    months.push({avg:Math.round(sum/cnt),label:my+"年"+mmth+"月",short:mmth+"月"});
+    mmth++; if(mmth>12){mmth=1;my++;}
+   }
+   const bestMonth=[...months].sort((a,b)=>b.avg-a.avg)[0];
+   $("future").innerHTML=
+   "<p>鑑定日から先の運の流れを、<strong>運勢指数（0〜100、50が平常）</strong>で表しました。四柱推命・西洋占星術に、宿曜・算命学・九星気学・数秘術の寄与を加えた合算です。星評価（★）とは別の、流れを見るための指標です。</p>"+
+   "<p><span class='tag'>一番の追い風</span>"+esc(best[0].label)+"（指数"+best[0].index+"）が今後30日で最も高く、テーマは「"+esc(best[0].detail.theme||"")+"」です。月で見ると<strong>"+esc(bestMonth.label)+"</strong>（平均"+bestMonth.avg+"）が最も良い流れです。</p>"+
+   "<h3>今後30日・毎日の運勢指数</h3>"+
+   "<div class='chart-wrap'>"+lineChartSVG(series,startJ)+"</div>"+
+   "<p class='chart-legend'>● 緑：好調（65以上）／金：平常／赤み：注意（35以下）。点に触れる／カーソルを合わせると、その日のテーマが見られます。</p>"+
+   "<h3>今後12か月・月平均の流れ</h3>"+
+   "<div class='chart-wrap'>"+barChartSVG(months)+"</div>"+
+   "<h3>今後30日の注目日</h3>"+
+   "<ul class='best-list'>"+
+   best.map(p=>"<li><span class='tag'>追い風</span>"+esc(p.label)+"― 指数"+p.index+"／"+esc(p.detail.theme||"")+"・"+esc(p.detail.sukuRel||"")+"（日宿："+esc(p.detail.daySuku||"")+"）</li>").join("")+
+   worst.map(p=>"<li><span class='tag bad'>慎重に</span>"+esc(p.label)+"― 指数"+p.index+"／"+esc(p.detail.theme||"")+"・"+esc(p.detail.sukuRel||"")+"。予定を詰めず、守りを意識すると良い日です</li>").join("")+
+   "</ul>"+
+   "<p class='small'>月平均は各月を3日ごとにサンプリングして算出しています。紫微斗数は従来どおり参考表示のため、指数には含めていません。指数は伝統的象意をもとにした本サイト独自の目安で、未来を保証するものではありません。</p>";
+  }
+ }catch(e){
+  $("future").innerHTML="<p>未来グラフの計算に失敗しました。</p>";
+ }
 
  shareText=
  "【天命統合研究所】\n"+
